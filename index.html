@@ -1,907 +1,460 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>対話深化サポーター | 中学生向け対話支援AI</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts (Noto Sans JP & Inter) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        body {
-            font-family: 'Noto Sans JP', 'Inter', sans-serif;
-            background-color: #f0f4f8;
-            color: #1e293b;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-        }
-        .recording-pulse {
-            animation: pulse-ring 1.5s infinite;
-        }
-        .fade-in {
-            animation: fadeIn 0.4s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>対話深化サポーター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+    body { font-family: 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
+    .pulse-ring { animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="text-slate-800 min-h-screen flex flex-col">
+  <header class="bg-indigo-600 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-comments text-2xl"></i>
+        <h1 class="text-xl font-bold tracking-wide">対話深化サポーター</h1>
+      </div>
+      <span class="text-xs bg-indigo-500 px-3 py-1 rounded-full font-medium">技術の4つの視点対応</span>
+    </div>
+  </header>
 
-    <!-- ヘッダー -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                    <i data-lucide="messages-square" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">対話深化サポーター</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">テーマを設定して対話を記録し、AIの視点や技術的評価から思考を深めよう</p>
-                </div>
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- ステップ1：テーマ設定 -->
+    <section id="step1-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="bg-indigo-100 text-indigo-700 font-bold text-xs px-2.5 py-1 rounded-md">STEP 1</span>
+        <h2 class="text-lg font-bold">話し合うテーマを入力しよう</h2>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="theme-input"
+          placeholder="例：これからの社会に最適な発電方法は何か？"
+          class="flex-1 border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <button
+          id="start-btn"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0"
+        >
+          <span>話し合いを始める</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ステップ2＆3 -->
+    <div id="workspace" class="hidden space-y-6">
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold text-indigo-600 mb-0.5">話し合いのテーマ</p>
+          <p id="current-theme-display" class="text-lg font-bold text-slate-900"></p>
+        </div>
+        <button id="reset-theme-btn" class="text-xs text-slate-500 hover:text-indigo-600 underline">
+          テーマを変更する
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- STEP 2 録音・記録 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="bg-emerald-100 text-emerald-700 font-bold text-xs px-2.5 py-1 rounded-md">STEP 2</span>
+              <h2 class="text-lg font-bold">会話の録音・記録</h2>
             </div>
-            <button id="resetAllBtn" onclick="confirmReset()" class="text-xs sm:text-sm text-slate-500 hover:text-rose-600 font-medium px-3 py-2 rounded-lg hover:bg-rose-50 transition-colors flex items-center gap-1.5">
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                <span>最初からやり直す</span>
+            <button id="clear-log-btn" class="text-xs text-slate-400 hover:text-rose-600 transition">
+              <i class="fa-solid fa-trash-can mr-1"></i>記録をクリア
             </button>
-        </div>
-    </header>
+          </div>
 
-    <!-- メインコンテンツ -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+          <div class="flex flex-wrap items-center gap-3 mb-3">
+            <button
+              id="record-btn"
+              class="bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 text-sm shrink-0"
+            >
+              <i class="fa-solid fa-microphone"></i>
+              <span id="record-btn-text">録音開始</span>
+            </button>
+            <span id="record-status" class="text-xs text-slate-600 font-medium">マイクボタンを押すと音声を文字起こしします</span>
+          </div>
 
-        <!-- 通知・メッセージバナー -->
-        <div id="toastMessage" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 fade-in">
-            <span id="toastIconWrap" class="flex items-center justify-center text-indigo-400">
-                <i data-lucide="info" class="w-5 h-5"></i>
-            </span>
-            <span id="toastText" class="text-sm font-medium"></span>
-        </div>
+          <textarea
+            id="transcript-area"
+            rows="10"
+            placeholder="ここに話し合った内容が自動で文字起こしされます。キーボードで直接入力・修正することもできます。"
+            class="w-full flex-1 border border-slate-300 rounded-xl p-3.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+          ></textarea>
 
-        <!-- リセット確認モーダル -->
-        <div id="resetModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
-                <h3 class="text-lg font-bold text-slate-800 mb-2">最初からやり直しますか？</h3>
-                <p class="text-sm text-slate-600 mb-6">現在入力されているテーマ、会話の記録、AIのアドバイスや評価はすべて消去されます。</p>
-                <div class="flex justify-end gap-3">
-                    <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
-                        キャンセル
-                    </button>
-                    <button onclick="executeReset()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm">
-                        消去してリセット
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- 記録クリア確認モーダル -->
-        <div id="clearLogModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
-                <h3 class="text-lg font-bold text-slate-800 mb-2">対話の記録をクリアしますか？</h3>
-                <p class="text-sm text-slate-600 mb-6">テキストエリア内の発言記録が消去されます（テーマはそのまま残ります）。</p>
-                <div class="flex justify-end gap-3">
-                    <button onclick="closeClearLogModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
-                        キャンセル
-                    </button>
-                    <button onclick="executeClearLog()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm">
-                        記録をクリアする
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- ステップ 1：対話のテーマ入力               -->
-        <!-- ========================================== -->
-        <section id="step1Card" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 transition-all">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold tracking-wider">STEP 1</span>
-                <h2 class="text-lg sm:text-xl font-bold text-slate-800">対話のテーマを入力しよう</h2>
-            </div>
-
-            <div id="themeInputArea" class="space-y-4">
-                <p class="text-sm text-slate-600">グループで話し合う今日の議題や設計・工夫のテーマを入力してください。</p>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="themeInput" 
-                        placeholder="例：災害時にも役立つ新しい防災ライトを設計しよう" 
-                        class="flex-grow px-4 py-3.5 text-base sm:text-lg rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all bg-slate-50 focus:bg-white">
-                    <button id="startDiscussionBtn" onclick="startDiscussion()" 
-                        class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
-                        <span>対話を始める</span>
-                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="themeDisplayArea" class="hidden bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider block mb-1">現在の対話テーマ</span>
-                    <p id="currentThemeText" class="text-lg sm:text-xl font-bold text-slate-800"></p>
-                </div>
-                <button onclick="editTheme()" class="self-start sm:self-center text-xs sm:text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-white px-3.5 py-2 rounded-lg border border-indigo-200 shadow-sm hover:bg-indigo-50 transition-colors shrink-0 flex items-center gap-1.5">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    <span>テーマの変更</span>
-                </button>
-            </div>
+          <button
+            id="facilitate-btn"
+            class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+          >
+            <i class="fa-solid fa-lightbulb"></i>
+            <span>ここまでのまとめ＆次の視点をもらう</span>
+          </button>
         </section>
 
-        <!-- ========================================== -->
-        <!-- ステップ 2：音声録音・文字起こし＆AI視点   -->
-        <!-- ========================================== -->
-        <section id="step2Card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-3">
-                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold tracking-wider">STEP 2</span>
-                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">対話を記録して、新しい視点をもらおう</h2>
-                </div>
-                <div id="micStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium self-start sm:self-center">
-                    <span id="micStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                    <span id="micStatusText">録音待機中</span>
-                </div>
+        <!-- AIサポート -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="bg-amber-100 text-amber-700 font-bold text-xs px-2.5 py-1 rounded-md">AIサポート</span>
+              <h2 class="text-lg font-bold">議論の整理と問いかけ</h2>
             </div>
 
-            <div class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                        <button id="recordBtn" onclick="toggleRecording()" 
-                            class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center gap-2">
-                            <i data-lucide="mic" class="w-4 h-4"></i>
-                            <span id="recordBtnText">録音開始</span>
-                        </button>
-                        <button id="pauseBtn" onclick="pauseRecording()" disabled
-                            class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold text-sm sm:text-base transition-all flex items-center gap-2">
-                            <i data-lucide="pause" class="w-4 h-4"></i>
-                            <span>一時停止</span>
-                        </button>
-                        <button id="clearLogBtn" onclick="confirmClearLog()"
-                            class="px-4 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 font-bold text-sm sm:text-base transition-all flex items-center gap-2">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            <span>記録をクリア</span>
-                        </button>
-                    </div>
-                    <span class="text-xs text-slate-500 flex items-center gap-1">
-                        <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
-                        <span>マイクが使えない場合は下の枠に直接入力・編集できます</span>
-                    </span>
-                </div>
-
-                <div id="interimBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-sm text-amber-800 flex items-center gap-2">
-                    <i data-lucide="audio-waveform" class="w-4 h-4 animate-pulse text-amber-600 shrink-0"></i>
-                    <span id="interimText" class="italic">音声を聞き取っています...</span>
-                </div>
-
-                <div class="relative">
-                    <label for="transcriptArea" class="block text-xs font-bold text-slate-500 mb-1.5">対話の記録（文字起こしログ）</label>
-                    <textarea id="transcriptArea" rows="6" 
-                        placeholder="「録音開始」ボタンを押して話し始めると、ここに会話が文字になって記録されます。&#10;キーボードで直接意見を入力したり、誤字を修正したりすることもできます。"
-                        class="w-full p-4 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm sm:text-base leading-relaxed bg-slate-50 focus:bg-white transition-all"></textarea>
-                    <div class="flex justify-between items-center mt-1.5 text-xs text-slate-400">
-                        <span id="speechSupportNotice"></span>
-                        <span id="charCount">0 文字</span>
-                    </div>
-                </div>
-
-                <div class="pt-2 flex flex-col sm:flex-row gap-3">
-                    <button id="facilitateBtn" onclick="generateFacilitation()" 
-                        class="flex-1 py-4 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5">
-                        <i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i>
-                        <span>ここまでのまとめ＆次の視点</span>
-                    </button>
-                </div>
+            <div id="facilitate-empty" class="text-center py-12 text-slate-400 text-sm">
+              <i class="fa-regular fa-comment-dots text-3xl mb-2 block"></i>
+              ある程度話し合ったら、左下の<br>「ここまでのまとめ＆次の視点をもらう」を押してください。
             </div>
 
-            <div id="facilitationLoading" class="hidden py-8 text-center space-y-3 bg-slate-50 rounded-xl border border-slate-200">
-                <div class="inline-block w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-                <p class="text-sm font-bold text-slate-700">AIが対話の内容を整理しています...</p>
-                <p class="text-xs text-slate-500">みんなの意見をもとに、技術の視点を交えた質問を作成中です</p>
+            <div id="facilitate-loading" class="hidden text-center py-12 text-indigo-600">
+              <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+              <p class="text-sm font-medium">話し合いの内容を分析しています...</p>
             </div>
 
-            <div id="facilitationResult" class="hidden space-y-4 pt-2 fade-in">
-                <div class="flex items-center gap-2 text-indigo-700 font-bold text-base">
-                    <i data-lucide="bot" class="w-5 h-5"></i>
-                    <h3>AIファシリテーターからのフィードバック</h3>
-                </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-5 space-y-2.5">
-                        <div class="flex items-center gap-2 text-blue-800 font-bold text-sm">
-                            <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">1</span>
-                            <h4>ここまでのまとめ</h4>
-                        </div>
-                        <p id="summaryOutput" class="text-sm text-slate-700 leading-relaxed"></p>
-                    </div>
+            <div id="facilitate-result" class="hidden space-y-4 text-sm">
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <h3 class="font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-list-check text-indigo-500"></i> ここまでのまとめ
+                </h3>
+                <p id="res-summary" class="text-slate-600 leading-relaxed"></p>
+              </div>
 
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-5 space-y-2.5">
-                        <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">2</span>
-                            <h4>議論を深める問いかけ</h4>
-                        </div>
-                        <ul id="questionsOutput" class="space-y-2 text-sm text-slate-700 leading-relaxed"></ul>
-                    </div>
+              <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+                <h3 class="font-bold text-amber-800 mb-1.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-magnifying-glass text-amber-600"></i> 思考を深める質問（4つの視点から）
+                </h3>
+                <ul id="res-questions" class="list-disc list-inside space-y-1.5 text-slate-700"></ul>
+              </div>
 
-                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-2.5">
-                        <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
-                            <span class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs shrink-0">3</span>
-                            <h4>反対意見・別の視点</h4>
-                        </div>
-                        <p id="counterOutput" class="text-sm text-slate-700 leading-relaxed"></p>
-                    </div>
-                </div>
+              <div class="bg-rose-50 rounded-xl p-4 border border-rose-200">
+                <h3 class="font-bold text-rose-800 mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-scale-unbalanced text-rose-600"></i> あえての反対意見・別の立場
+                </h3>
+                <p id="res-counter" class="text-slate-700 leading-relaxed"></p>
+              </div>
             </div>
+          </div>
         </section>
+      </div>
 
-        <!-- ========================================== -->
-        <!-- ステップ 3：対話の深まり評価（技術の4視点）-->
-        <!-- ========================================== -->
-        <section id="step3Card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-3">
-                    <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold tracking-wider">STEP 3</span>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">対話の深まりを評価しよう</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）から対話を分析します</p>
-                    </div>
-                </div>
-                <button id="evaluateBtn" onclick="evaluateDiscussion()" 
-                    class="px-6 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
-                    <i data-lucide="award" class="w-5 h-5"></i>
-                    <span>対話の深まりを評価する</span>
-                </button>
-            </div>
-
-            <div id="evaluationLoading" class="hidden py-8 text-center space-y-3 bg-purple-50/50 rounded-xl border border-purple-100">
-                <div class="inline-block w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
-                <p class="text-sm font-bold text-slate-700">技術の4つの視点から対話の深まりを分析しています...</p>
-                <p class="text-xs text-slate-500">社会からの要求・環境への負荷・経済性・安全性のバランスをチェック中です</p>
-            </div>
-
-            <div id="evaluationResult" class="hidden space-y-6 fade-in">
-                <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">総合評価スコア</span>
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800">技術の4つの視点を踏まえた対話の深まり</h3>
-                        </div>
-                        <div class="bg-white px-5 py-3 rounded-xl border border-slate-200 shadow-sm flex items-baseline gap-1 self-start sm:self-center">
-                            <span id="evalTotalScore" class="text-3xl sm:text-4xl font-bold text-purple-600">0</span>
-                            <span class="text-sm font-bold text-slate-400">/ 100点</span>
-                        </div>
-                    </div>
-
-                    <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden">
-                        <div id="evalTotalBar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                        <!-- 1. 社会からの要求 -->
-                        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2.5 shadow-sm">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                                        <i data-lucide="users" class="w-4 h-4"></i>
-                                    </span>
-                                    <span class="text-sm font-bold text-slate-800">1. 社会からの要求</span>
-                                </div>
-                                <span id="scoreSocietyText" class="text-sm font-bold text-indigo-600">0 / 5</span>
-                            </div>
-                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                                <div id="scoreSocietyBar" class="bg-indigo-600 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                            </div>
-                            <p class="text-[11px] text-slate-400">人々のニーズ、便利さ、使いやすさ、ルールなど</p>
-                            <p id="commentSociety" class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed"></p>
-                        </div>
-
-                        <!-- 2. 環境への負荷 -->
-                        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2.5 shadow-sm">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                                        <i data-lucide="leaf" class="w-4 h-4"></i>
-                                    </span>
-                                    <span class="text-sm font-bold text-slate-800">2. 環境への負荷</span>
-                                </div>
-                                <span id="scoreEnvironmentText" class="text-sm font-bold text-emerald-600">0 / 5</span>
-                            </div>
-                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                                <div id="scoreEnvironmentBar" class="bg-emerald-600 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                            </div>
-                            <p class="text-[11px] text-slate-400">省エネルギー、資源の有効活用、ごみ・排出物への配慮など</p>
-                            <p id="commentEnvironment" class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed"></p>
-                        </div>
-
-                        <!-- 3. 経済性 -->
-                        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2.5 shadow-sm">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                                        <i data-lucide="coins" class="w-4 h-4"></i>
-                                    </span>
-                                    <span class="text-sm font-bold text-slate-800">3. 経済性</span>
-                                </div>
-                                <span id="scoreEconomyText" class="text-sm font-bold text-amber-600">0 / 5</span>
-                            </div>
-                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                                <div id="scoreEconomyBar" class="bg-amber-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                            </div>
-                            <p class="text-[11px] text-slate-400">コスト、費用対効果、価格、維持費など</p>
-                            <p id="commentEconomy" class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed"></p>
-                        </div>
-
-                        <!-- 4. 安全性 -->
-                        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2.5 shadow-sm">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-                                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                                    </span>
-                                    <span class="text-sm font-bold text-slate-800">4. 安全性</span>
-                                </div>
-                                <span id="scoreSafetyText" class="text-sm font-bold text-rose-600">0 / 5</span>
-                            </div>
-                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                                <div id="scoreSafetyBar" class="bg-rose-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                            </div>
-                            <p class="text-[11px] text-slate-400">事故防止、耐久性、危険の回避、安心感など</p>
-                            <p id="commentSafety" class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed"></p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-2.5">
-                        <h4 class="font-bold text-emerald-800 text-sm flex items-center gap-2">
-                            <i data-lucide="thumbs-up" class="w-4 h-4 text-emerald-600"></i>
-                            <span>今回の対話で良かった点</span>
-                        </h4>
-                        <ul id="evalGoodPointsList" class="space-y-1.5 text-sm text-slate-700 leading-relaxed list-disc list-inside"></ul>
-                    </div>
-                    <div class="bg-purple-50/60 border border-purple-200 rounded-xl p-5 space-y-2.5">
-                        <h4 class="font-bold text-purple-800 text-sm flex items-center gap-2">
-                            <i data-lucide="compass" class="w-4 h-4 text-purple-600"></i>
-                            <span>さらに考えを深めるためのアドバイス</span>
-                        </h4>
-                        <p id="evalAdvice" class="text-sm text-slate-700 leading-relaxed"></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- フッター -->
-    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
-        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-400">
-            対話深化サポーター — 中学生の対話・グループワーク支援ツール
+      <!-- STEP 3 評価 -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="bg-purple-100 text-purple-700 font-bold text-xs px-2.5 py-1 rounded-md">STEP 3</span>
+            <h2 class="text-lg font-bold">話し合いの深まりを評価する</h2>
+          </div>
+          <button
+            id="evaluate-btn"
+            class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm"
+          >
+            <i class="fa-solid fa-award"></i>
+            <span>話し合いの深まりを評価する</span>
+          </button>
         </div>
-    </footer>
 
-    <!-- JavaScript ロジック -->
-    <script>
-        // ★ここにGASのウェブアプリURLを貼り付けてください
-        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyLzMTPAkt6hCakRXi8-25AgPldZ6GgkPJLlONYoYY0w7DIg2M25__pxssslJR7jNxb/exec';
+        <div id="evaluate-loading" class="hidden text-center py-8 text-purple-600">
+          <i class="fa-solid fa-spinner fa-spin text-3xl mb-2"></i>
+          <p class="text-sm font-medium">技術の4つの視点（社会・環境・経済・安全）から対話を評価中...</p>
+        </div>
 
-        let currentTheme = "";
-        let recognition = null;
-        let isRecording = false;
-        let manualStop = false;
+        <div id="evaluate-result" class="hidden space-y-6 pt-2">
+          <div class="flex flex-col md:flex-row items-center gap-6 bg-purple-50 rounded-2xl p-5 border border-purple-100">
+            <div class="text-center shrink-0 px-4">
+              <p class="text-xs font-bold text-purple-700 mb-1">対話の深まりスコア</p>
+              <div class="text-4xl font-extrabold text-purple-700">
+                <span id="eval-score">0</span><span class="text-lg font-normal text-slate-500"> / 100点</span>
+              </div>
+            </div>
+            <div class="flex-1 text-sm space-y-2 border-t md:border-t-0 md:border-l border-purple-200 pt-4 md:pt-0 md:pl-6">
+              <div>
+                <span class="font-bold text-emerald-700"><i class="fa-solid fa-thumbs-up mr-1"></i>良かった点：</span>
+                <span id="eval-good" class="text-slate-700"></span>
+              </div>
+              <div>
+                <span class="font-bold text-indigo-700"><i class="fa-solid fa-compass mr-1"></i>さらに深めるヒント：</span>
+                <span id="eval-advice" class="text-slate-700"></span>
+              </div>
+            </div>
+          </div>
 
-        window.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-            initSpeechRecognition();
-            
-            const transcriptArea = document.getElementById('transcriptArea');
-            transcriptArea.addEventListener('input', updateCharCount);
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="perspectives-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
 
-            const themeInput = document.getElementById('themeInput');
-            themeInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.isComposing) {
-                    e.preventDefault();
-                    startDiscussion();
-                }
-            });
+  <script>
+    // ★ここにコピーしたGASのウェブアプリURLを貼り付けてください
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyLzMTPAkt6hCakRXi8-25AgPldZ6GgkPJLlONYoYY0w7DIg2M25__pxssslJR7jNxb/exec';
+
+    let currentTheme = '';
+    let isRecording = false;
+    let recognition = null;
+
+    const themeInput = document.getElementById('theme-input');
+    const startBtn = document.getElementById('start-btn');
+    const step1Section = document.getElementById('step1-section');
+    const workspace = document.getElementById('workspace');
+    const currentThemeDisplay = document.getElementById('current-theme-display');
+    const resetThemeBtn = document.getElementById('reset-theme-btn');
+    const recordBtn = document.getElementById('record-btn');
+    const recordBtnText = document.getElementById('record-btn-text');
+    const recordStatus = document.getElementById('record-status');
+    const transcriptArea = document.getElementById('transcript-area');
+    const clearLogBtn = document.getElementById('clear-log-btn');
+    const facilitateBtn = document.getElementById('facilitate-btn');
+    const evaluateBtn = document.getElementById('evaluate-btn');
+
+    function startDiscussion() {
+      const val = themeInput.value.trim();
+      if (!val) {
+        alert('話し合うテーマを入力してください。');
+        return;
+      }
+      currentTheme = val;
+      currentThemeDisplay.textContent = currentTheme;
+      step1Section.classList.add('hidden');
+      workspace.classList.remove('hidden');
+    }
+
+    startBtn.addEventListener('click', startDiscussion);
+    themeInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') startDiscussion();
+    });
+
+    resetThemeBtn.addEventListener('click', () => {
+      if (isRecording) toggleRecording();
+      workspace.classList.add('hidden');
+      step1Section.classList.remove('hidden');
+    });
+
+    clearLogBtn.addEventListener('click', () => {
+      if (confirm('これまでの会話記録を消去しますか？')) {
+        transcriptArea.value = '';
+      }
+    });
+
+    // 音声認識セットアップ（リアルタイム表示＆エラー可視化版）
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ja-JP';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        recordStatus.textContent = '🎤 音声を聞き取っています... 話しかけてください';
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            transcriptArea.value += transcript + '。\n';
+            transcriptArea.scrollTop = transcriptArea.scrollHeight;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        if (interimTranscript) {
+          recordStatus.textContent = '認識中: ' + interimTranscript;
+        } else {
+          recordStatus.textContent = '🎤 音声を聞き取っています...';
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.error('音声認識エラー:', event.error);
+        if (event.error === 'not-allowed') {
+          alert('マイクの使用が許可されていません。アドレスバー左側の設定からマイクを許可してください。');
+          stopRecordingUI();
+        } else if (event.error === 'network') {
+          recordStatus.textContent = '⚠️ ネットワーク制限により音声変換サーバーに接続できません（端末の音声入力を使ってください）';
+          stopRecordingUI();
+        } else if (event.error === 'no-speech') {
+          recordStatus.textContent = '音声が検出されませんでした（マイクに向かって話してください）';
+        } else {
+          recordStatus.textContent = 'エラー発生: ' + event.error;
+        }
+      };
+
+      recognition.onend = () => {
+        if (isRecording) {
+          try {
+            recognition.start();
+          } catch (e) {}
+        }
+      };
+    } else {
+      recordBtn.disabled = true;
+      recordBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      recordStatus.textContent = '※お使いのブラウザは音声認識非対応です';
+    }
+
+    function toggleRecording() {
+      if (!recognition) return;
+      if (!isRecording) {
+        isRecording = true;
+        recognition.start();
+        recordBtn.classList.add('pulse-ring', 'bg-rose-700');
+        recordBtnText.textContent = '録音停止';
+        recordStatus.textContent = 'マイクを起動しています...';
+      } else {
+        stopRecordingUI();
+      }
+    }
+
+    function stopRecordingUI() {
+      isRecording = false;
+      if (recognition) recognition.stop();
+      recordBtn.classList.remove('pulse-ring', 'bg-rose-700');
+      recordBtnText.textContent = '録音開始';
+      recordStatus.textContent = '一時停止中';
+    }
+
+    recordBtn.addEventListener('click', toggleRecording);
+
+    // GASサーバーへPOST通信を送る共通関数
+    async function callGasBackend(promptText, systemInstruction) {
+      const response = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ promptText, systemInstruction })
+      });
+      if (!response.ok) {
+        throw new Error('サーバーとの通信に失敗しました');
+      }
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+      return data;
+    }
+
+    // ステップ2：まとめ＆質問・反対意見
+    facilitateBtn.addEventListener('click', async () => {
+      const text = transcriptArea.value.trim();
+      if (!text) {
+        alert('まずは話し合った内容を録音または入力してください。');
+        return;
+      }
+
+      document.getElementById('facilitate-empty').classList.add('hidden');
+      document.getElementById('facilitate-result').classList.add('hidden');
+      document.getElementById('facilitate-loading').classList.remove('hidden');
+      facilitateBtn.disabled = true;
+
+      const systemPrompt = `あなたは中学校の技術・家庭科（技術分野）の授業をサポートする優秀なファシリテーターです。
+中学生のグループ議論を深めるため、必ず以下のJSON形式のみで回答してください。
+{
+  "summary": "これまでの話し合いの要点を中学生にわかりやすく3行以内でまとめた文章",
+  "questions": [
+    "技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）のうち、まだ議論が足りない視点に気づかせる質問1",
+    "別の視点から考えを深める質問2"
+  ],
+  "counterArgument": "議論が一方向に偏らないよう、あえて別の立場や反対意見から投げかける一言"
+}`;
+
+      const userPrompt = `【テーマ】${currentTheme}\n【会話の記録】\n${text}`;
+
+      try {
+        const data = await callGasBackend(userPrompt, systemPrompt);
+        document.getElementById('res-summary').textContent = data.summary || '';
+        const qList = document.getElementById('res-questions');
+        qList.innerHTML = '';
+        (data.questions || []).forEach((q) => {
+          const li = document.createElement('li');
+          li.textContent = q;
+          qList.appendChild(li);
+        });
+        document.getElementById('res-counter').textContent = data.counterArgument || '';
+
+        document.getElementById('facilitate-loading').classList.add('hidden');
+        document.getElementById('facilitate-result').classList.remove('hidden');
+      } catch (err) {
+        alert('エラーが発生しました: ' + err.message);
+        document.getElementById('facilitate-loading').classList.add('hidden');
+        document.getElementById('facilitate-empty').classList.remove('hidden');
+      } finally {
+        facilitateBtn.disabled = false;
+      }
+    });
+
+    // ステップ3：話し合いの深まり評価
+    evaluateBtn.addEventListener('click', async () => {
+      const text = transcriptArea.value.trim();
+      if (!text) {
+        alert('評価するための会話記録がありません。');
+        return;
+      }
+
+      document.getElementById('evaluate-result').classList.add('hidden');
+      document.getElementById('evaluate-loading').classList.remove('hidden');
+      evaluateBtn.disabled = true;
+
+      const systemPrompt = `あなたは中学校の技術・家庭科（技術分野）の教師です。
+中学生の話し合い記録を読み、「技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）」を踏まえて議論がどれだけ深まったかを評価してください。
+必ず以下のJSON形式のみで回答してください。
+{
+  "totalScore": 75,
+  "goodPoints": "対話の中で良かった点（中学生を励ますトーンで）",
+  "advice": "さらに議論を深めるための具体的なアドバイス",
+  "perspectives": [
+    { "name": "社会からの要求", "score": 4, "comment": "人々のニーズや便利さについて触れられているか" },
+    { "name": "環境への負荷", "score": 3, "comment": "資源やエネルギー、自然環境への影響を考えているか" },
+    { "name": "経済性", "score": 2, "comment": "コストや費用対効果、維持費などの視点があるか" },
+    { "name": "安全性", "score": 4, "comment": "使う人の安全や事故防止、リスクについて考えているか" }
+  ]
+}
+※各視点のscoreは1〜5の整数で評価してください。`;
+
+      const userPrompt = `【テーマ】${currentTheme}\n【会話の記録】\n${text}`;
+
+      try {
+        const data = await callGasBackend(userPrompt, systemPrompt);
+        document.getElementById('eval-score').textContent = data.totalScore ?? 0;
+        document.getElementById('eval-good').textContent = data.goodPoints || '';
+        document.getElementById('eval-advice').textContent = data.advice || '';
+
+        const grid = document.getElementById('perspectives-grid');
+        grid.innerHTML = '';
+        (data.perspectives || []).forEach((p) => {
+          const stars = '★'.repeat(p.score) + '☆'.repeat(5 - p.score);
+          const card = document.createElement('div');
+          card.className = 'border border-slate-200 rounded-xl p-4 bg-slate-50';
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-slate-800 text-sm">${p.name}</span>
+              <span class="text-amber-500 font-bold text-sm tracking-wider">${stars}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${p.comment}</p>
+          `;
+          grid.appendChild(card);
         });
 
-        function updateCharCount() {
-            const len = document.getElementById('transcriptArea').value.length;
-            document.getElementById('charCount').textContent = `${len} 文字`;
-        }
-
-        function showToast(message, type = 'info') {
-            const toast = document.getElementById('toastMessage');
-            const textEl = document.getElementById('toastText');
-            const iconWrap = document.getElementById('toastIconWrap');
-
-            textEl.textContent = message;
-            if (type === 'error') {
-                iconWrap.className = 'flex items-center justify-center text-rose-400';
-                iconWrap.innerHTML = '<i data-lucide="alert-circle" class="w-5 h-5"></i>';
-            } else if (type === 'success') {
-                iconWrap.className = 'flex items-center justify-center text-emerald-400';
-                iconWrap.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i>';
-            } else {
-                iconWrap.className = 'flex items-center justify-center text-indigo-400';
-                iconWrap.innerHTML = '<i data-lucide="info" class="w-5 h-5"></i>';
-            }
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-
-            toast.classList.remove('hidden');
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 4000);
-        }
-
-        // ==========================================
-        // ステップ 1：テーマ設定関連
-        // ==========================================
-        function startDiscussion() {
-            const input = document.getElementById('themeInput').value.trim();
-            if (!input) {
-                showToast('話し合うテーマを入力してください。', 'error');
-                document.getElementById('themeInput').focus();
-                return;
-            }
-
-            currentTheme = input;
-            document.getElementById('currentThemeText').textContent = currentTheme;
-
-            document.getElementById('themeInputArea').classList.add('hidden');
-            document.getElementById('themeDisplayArea').classList.remove('hidden');
-            document.getElementById('step2Card').classList.remove('hidden');
-            document.getElementById('step3Card').classList.remove('hidden');
-
-            showToast('テーマを設定しました！話し合いを始めましょう。', 'success');
-        }
-
-        function editTheme() {
-            document.getElementById('themeInput').value = currentTheme;
-            document.getElementById('themeDisplayArea').classList.add('hidden');
-            document.getElementById('themeInputArea').classList.remove('hidden');
-            document.getElementById('themeInput').focus();
-        }
-
-        function confirmReset() {
-            document.getElementById('resetModal').classList.remove('hidden');
-        }
-
-        function closeResetModal() {
-            document.getElementById('resetModal').classList.add('hidden');
-        }
-
-        function executeReset() {
-            if (isRecording) {
-                pauseRecording();
-            }
-            currentTheme = "";
-            document.getElementById('themeInput').value = "";
-            document.getElementById('transcriptArea').value = "";
-            updateCharCount();
-
-            document.getElementById('themeDisplayArea').classList.add('hidden');
-            document.getElementById('themeInputArea').classList.remove('hidden');
-            document.getElementById('step2Card').classList.add('hidden');
-            document.getElementById('step3Card').classList.add('hidden');
-            document.getElementById('facilitationResult').classList.add('hidden');
-            document.getElementById('evaluationResult').classList.add('hidden');
-
-            closeResetModal();
-            showToast('すべてリセットしました。新しいテーマを入力できます。');
-        }
-
-        function confirmClearLog() {
-            const currentVal = document.getElementById('transcriptArea').value.trim();
-            if (!currentVal) {
-                showToast('クリアする対話の記録がありません。');
-                return;
-            }
-            document.getElementById('clearLogModal').classList.remove('hidden');
-        }
-
-        function closeClearLogModal() {
-            document.getElementById('clearLogModal').classList.add('hidden');
-        }
-
-        function executeClearLog() {
-            document.getElementById('transcriptArea').value = "";
-            updateCharCount();
-            closeClearLogModal();
-            showToast('対話の記録をクリアしました。');
-        }
-
-        // ==========================================
-        // ステップ 2：音声認識（Web Speech API）
-        // ==========================================
-        function initSpeechRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const noticeEl = document.getElementById('speechSupportNotice');
-
-            if (!SpeechRecognition) {
-                noticeEl.textContent = "※お使いのブラウザは音声認識に未対応のため、テキスト入力をご利用ください。";
-                document.getElementById('recordBtn').disabled = true;
-                document.getElementById('recordBtn').classList.add('opacity-50', 'cursor-not-allowed');
-                return;
-            }
-
-            noticeEl.textContent = "※日本語音声認識に対応しています";
-            recognition = new SpeechRecognition();
-            recognition.lang = 'ja-JP';
-            recognition.continuous = true;
-            recognition.interimResults = true;
-
-            recognition.onstart = () => {
-                isRecording = true;
-                updateRecordingUI(true);
-            };
-
-            recognition.onresult = (event) => {
-                let interimTranscript = '';
-                let finalTranscript = '';
-
-                for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    if (event.results[i].isFinal) {
-                        finalTranscript += event.results[i][0].transcript;
-                    } else {
-                        interimTranscript += event.results[i][0].transcript;
-                    }
-                }
-
-                const interimBox = document.getElementById('interimBox');
-                const interimText = document.getElementById('interimText');
-                if (interimTranscript) {
-                    interimBox.classList.remove('hidden');
-                    interimText.textContent = interimTranscript;
-                } else {
-                    interimBox.classList.add('hidden');
-                }
-
-                if (finalTranscript) {
-                    const textarea = document.getElementById('transcriptArea');
-                    const currentVal = textarea.value;
-                    const separator = (currentVal && !currentVal.endsWith('\n')) ? '\n' : '';
-                    textarea.value = currentVal + separator + '・' + finalTranscript.trim();
-                    textarea.scrollTop = textarea.scrollHeight;
-                    updateCharCount();
-                }
-            };
-
-            recognition.onerror = (event) => {
-                console.warn('Speech recognition error:', event.error);
-                if (event.error === 'not-allowed') {
-                    showToast('マイクの使用が許可されていません。ブラウザの設定を確認してください。', 'error');
-                    manualStop = true;
-                    isRecording = false;
-                    updateRecordingUI(false);
-                } else if (event.error === 'network') {
-                    showToast('ネットワーク制限により音声認識に接続できませんでした。', 'error');
-                    manualStop = true;
-                    isRecording = false;
-                    updateRecordingUI(false);
-                }
-            };
-
-            recognition.onend = () => {
-                if (isRecording && !manualStop) {
-                    try {
-                        recognition.start();
-                    } catch (e) {
-                        isRecording = false;
-                        updateRecordingUI(false);
-                    }
-                } else {
-                    isRecording = false;
-                    updateRecordingUI(false);
-                    document.getElementById('interimBox').classList.add('hidden');
-                }
-            };
-        }
-
-        function toggleRecording() {
-            if (!recognition) return;
-
-            if (!isRecording) {
-                manualStop = false;
-                try {
-                    recognition.start();
-                    showToast('録音と文字起こしを開始しました。', 'success');
-                } catch (e) {
-                    console.error(e);
-                }
-            } else {
-                pauseRecording();
-            }
-        }
-
-        function pauseRecording() {
-            if (!recognition) return;
-            manualStop = true;
-            isRecording = false;
-            recognition.stop();
-            updateRecordingUI(false);
-            document.getElementById('interimBox').classList.add('hidden');
-            showToast('録音を一時停止しました。');
-        }
-
-        function updateRecordingUI(recording) {
-            const recordBtn = document.getElementById('recordBtn');
-            const pauseBtn = document.getElementById('pauseBtn');
-            const statusBadge = document.getElementById('micStatusBadge');
-            const statusDot = document.getElementById('micStatusDot');
-            const statusText = document.getElementById('micStatusText');
-
-            if (recording) {
-                recordBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
-                recordBtn.classList.add('bg-rose-700', 'recording-pulse');
-                recordBtn.innerHTML = '<i data-lucide="mic" class="w-4 h-4"></i><span id="recordBtnText">録音中...</span>';
-                pauseBtn.disabled = false;
-
-                statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold self-start sm:self-center';
-                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping';
-                statusText.textContent = '音声を聞き取り中';
-            } else {
-                recordBtn.classList.remove('bg-rose-700', 'recording-pulse');
-                recordBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
-                recordBtn.innerHTML = '<i data-lucide="mic" class="w-4 h-4"></i><span id="recordBtnText">録音開始</span>';
-                pauseBtn.disabled = true;
-
-                statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium self-start sm:self-center';
-                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
-                statusText.textContent = '録音待機中';
-            }
-            if (window.lucide) {
-                lucide.createIcons();
-            }
-        }
-
-        // ==========================================
-        // GAS バックエンド通信関数
-        // ==========================================
-        async function callGasBackend(systemPrompt, userPrompt, responseSchema) {
-            const response = await fetch(GAS_API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    systemInstruction: systemPrompt,
-                    promptText: userPrompt,
-                    responseSchema: responseSchema
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error(`通信エラーが発生しました (${response.status})`);
-            }
-
-            const data = await response.json();
-            if (data.error) {
-                throw new Error(data.error);
-            }
-            return data;
-        }
-
-        // ==========================================
-        // ステップ 2：まとめ＆次の視点の生成
-        // ==========================================
-        async function generateFacilitation() {
-            const transcript = document.getElementById('transcriptArea').value.trim();
-            if (!transcript) {
-                showToast('まずは対話の内容を録音するか、テキストを入力してください。', 'error');
-                document.getElementById('transcriptArea').focus();
-                return;
-            }
-
-            const btn = document.getElementById('facilitateBtn');
-            const loading = document.getElementById('facilitationLoading');
-            const resultArea = document.getElementById('facilitationResult');
-
-            btn.disabled = true;
-            btn.classList.add('opacity-60', 'cursor-not-allowed');
-            loading.classList.remove('hidden');
-            resultArea.classList.add('hidden');
-
-            const systemPrompt = `あなたは中学校の授業（特に技術・家庭科の技術分野）のグループワークをサポートする優しいAIファシリテーターです。
-中学生の生徒たちが自分たちの頭で考え、議論を深められるように手助けしてください。
-難しい専門用語は避け、中学生にも分かりやすく親しみやすい丁寧な日本語（「〜ですね」「〜してみませんか？」など）で出力してください。`;
-
-            const userPrompt = `【対話のテーマ】
-${currentTheme}
-
-【これまでの対話記録】
-${transcript}
-
-上記のテーマと対話記録をもとに、以下の3つを作成してください：
-1. summary: これまでの話し合いの簡潔な要約（中学生にわかりやすい表現で2〜3文）
-2. questions: 議論をさらに深めるための問いかけ（2つの配列）。技術分野の4つの視点（「社会からの要求」「環境への負荷」「経済性」「安全性」）のいずれかに触れつつ、生徒の思考を広げる質問にしてください。
-3. counter_argument: あえて別の立場から考えるための「反対意見・別の視点」（1〜2文）`;
-
-            const schema = {
-                type: "OBJECT",
-                properties: {
-                    summary: { type: "STRING" },
-                    questions: {
-                        type: "ARRAY",
-                        items: { type: "STRING" }
-                    },
-                    counter_argument: { type: "STRING" }
-                },
-                required: ["summary", "questions", "counter_argument"]
-            };
-
-            try {
-                const res = await callGasBackend(systemPrompt, userPrompt, schema);
-                
-                document.getElementById('summaryOutput').textContent = res.summary;
-                
-                const questionsEl = document.getElementById('questionsOutput');
-                questionsEl.innerHTML = '';
-                (res.questions || []).slice(0, 2).forEach((q, idx) => {
-                    const li = document.createElement('li');
-                    li.className = 'bg-white/80 p-2.5 rounded-lg border border-emerald-200/80 flex items-start gap-2';
-                    li.innerHTML = `<span class="font-bold text-emerald-700 shrink-0">Q${idx + 1}.</span><span></span>`;
-                    li.querySelector('span:last-child').textContent = q;
-                    questionsEl.appendChild(li);
-                });
-
-                document.getElementById('counterOutput').textContent = res.counter_argument;
-
-                loading.classList.add('hidden');
-                resultArea.classList.remove('hidden');
-                showToast('まとめと新しい視点を生成しました！', 'success');
-            } catch (error) {
-                console.error(error);
-                loading.classList.add('hidden');
-                showToast(error.message || 'AIの応答取得に失敗しました。もう一度お試しください。', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-60', 'cursor-not-allowed');
-            }
-        }
-
-        // ==========================================
-        // ステップ 3：対話の深まり評価（技術の4つの視点）
-        // ==========================================
-        async function evaluateDiscussion() {
-            const transcript = document.getElementById('transcriptArea').value.trim();
-            if (!transcript) {
-                showToast('評価するための対話記録がありません。話し合いを記録してください。', 'error');
-                document.getElementById('transcriptArea').focus();
-                return;
-            }
-
-            const btn = document.getElementById('evaluateBtn');
-            const loading = document.getElementById('evaluationLoading');
-            const resultArea = document.getElementById('evaluationResult');
-
-            btn.disabled = true;
-            btn.classList.add('opacity-60', 'cursor-not-allowed');
-            loading.classList.remove('hidden');
-            resultArea.classList.add('hidden');
-
-            const systemPrompt = `あなたは中学校の技術・家庭科（技術分野）の対話的な学びを評価する教育アドバイザーです。
-生徒たちの対話を温かく励ましつつ、技術評価の4つの視点（「社会からの要求」「環境への負荷」「経済性」「安全性」）を踏まえて議論がどの程度深まっているかを客観的かつ建設的に評価してください。
-中学生が読んで前向きな気持ちになれるよう、分かりやすく優しい日本語で記述してください。`;
-
-            const userPrompt = `【対話のテーマ】
-${currentTheme}
-
-【対話記録】
-${transcript}
-
-この対話の深まりを、技術分野の4つの視点を踏まえて評価し、以下のJSON形式で出力してください：
-- total_score: 100点満点の総合スコア（整数）
-- perspectives: 以下の4つの視点それぞれのスコア（1〜5の整数）と、対話の中でその視点がどう扱われていたかの短いコメント（1〜2文。触れられていなかった場合はその旨を優しく伝える）
-  1. society（「社会からの要求」：人々のニーズ、便利さ、使いやすさ、ルールなど）
-  2. environment（「環境への負荷」：省エネルギー、資源の有効活用、ごみ・排出物への配慮など）
-  3. economy（「経済性」：コスト、費用対効果、価格、維持費など）
-  4. safety（「安全性」：事故防止、耐久性、危険の回避、安心感など）
-- good_points: 今回の対話で良かった点・深まっていた点（2〜3個の配列）
-- next_advice: 4つの視点のうち議論が足りなかった視点などを補い、さらに考えを深めるための具体的なアドバイス（2〜3文）`;
-
-            const perspectiveItemSchema = {
-                type: "OBJECT",
-                properties: {
-                    score: { type: "INTEGER" },
-                    comment: { type: "STRING" }
-                },
-                required: ["score", "comment"]
-            };
-
-            const schema = {
-                type: "OBJECT",
-                properties: {
-                    total_score: { type: "INTEGER" },
-                    perspectives: {
-                        type: "OBJECT",
-                        properties: {
-                            society: perspectiveItemSchema,
-                            environment: perspectiveItemSchema,
-                            economy: perspectiveItemSchema,
-                            safety: perspectiveItemSchema
-                        },
-                        required: ["society", "environment", "economy", "safety"]
-                    },
-                    good_points: {
-                        type: "ARRAY",
-                        items: { type: "STRING" }
-                    },
-                    next_advice: { type: "STRING" }
-                },
-                required: [
-                    "total_score",
-                    "perspectives",
-                    "good_points",
-                    "next_advice"
-                ]
-            };
-
-            try {
-                const res = await callGasBackend(systemPrompt, userPrompt, schema);
-
-                const clamp = (val, min, max) => Math.max(min, Math.min(max, Number(val) || min));
-                const total = clamp(res.total_score, 0, 100);
-
-                const p = res.perspectives || {};
-                const sScore = clamp(p.society?.score, 1, 5);
-                const envScore = clamp(p.environment?.score, 1, 5);
-                const ecoScore = clamp(p.economy?.score, 1, 5);
-                const safeScore = clamp(p.safety?.score, 1, 5);
-
-                document.getElementById('evalTotalScore').textContent = total;
-
-                document.getElementById('scoreSocietyText').textContent = `${sScore} / 5`;
-                document.getElementById('commentSociety').textContent = p.society?.comment || '';
-
-                document.getElementById('scoreEnvironmentText').textContent = `${envScore} / 5`;
-                document.getElementById('commentEnvironment').textContent = p.environment?.comment || '';
-
-                document.getElementById('scoreEconomyText').textContent = `${ecoScore} / 5`;
-                document.getElementById('commentEconomy').textContent = p.economy?.comment || '';
-
-                document.getElementById('scoreSafetyText').textContent = `${safeScore} / 5`;
-                document.getElementById('commentSafety').textContent = p.safety?.comment || '';
-
-                const goodList = document.getElementById('evalGoodPointsList');
-                goodList.innerHTML = '';
-                (res.good_points || []).forEach(pt => {
-                    const li = document.createElement('li');
-                    li.textContent = pt;
-                    goodList.appendChild(li);
-                });
-
-                document.getElementById('evalAdvice').textContent = res.next_advice || '';
-
-                loading.classList.add('hidden');
-                resultArea.classList.remove('hidden');
-
-                setTimeout(() => {
-                    document.getElementById('evalTotalBar').style.width = `${total}%`;
-                    document.getElementById('scoreSocietyBar').style.width = `${(sScore / 5) * 100}%`;
-                    document.getElementById('scoreEnvironmentBar').style.width = `${(envScore / 5) * 100}%`;
-                    document.getElementById('scoreEconomyBar').style.width = `${(ecoScore / 5) * 100}%`;
-                    document.getElementById('scoreSafetyBar').style.width = `${(safeScore / 5) * 100}%`;
-                }, 50);
-
-                showToast('技術の4つの視点からの評価が完了しました！', 'success');
-            } catch (error) {
-                console.error(error);
-                loading.classList.add('hidden');
-                showToast(error.message || '評価の生成に失敗しました。もう一度お試しください。', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-60', 'cursor-not-allowed');
-            }
-        }
-    </script>
+        document.getElementById('evaluate-loading').classList.add('hidden');
+        document.getElementById('evaluate-result').classList.remove('hidden');
+      } catch (err) {
+        alert('評価中にエラーが発生しました: ' + err.message);
+        document.getElementById('evaluate-loading').classList.add('hidden');
+      } finally {
+        evaluateBtn.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
