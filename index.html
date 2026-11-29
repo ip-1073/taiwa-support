@@ -328,15 +328,15 @@
 
     recordBtn.addEventListener('click', toggleRecording);
 
-    // GASサーバーへPOST通信を送る共通関数
-    async function callGasBackend(promptText, systemInstruction) {
+    // GASサーバーへPOST通信を送る共通関数（responseSchema対応）
+    async function callGasBackend(promptText, systemInstruction, responseSchema) {
       const response = await fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ promptText, systemInstruction })
+        body: JSON.stringify({ promptText, systemInstruction, responseSchema })
       });
       if (!response.ok) {
-        throw new Error('サーバーとの通信に失敗しました');
+        throw new Error(`サーバーとの通信に失敗しました (${response.status})`);
       }
       const data = await response.json();
       if (data.error) {
@@ -359,20 +359,32 @@
       facilitateBtn.disabled = true;
 
       const systemPrompt = `あなたは中学校の技術・家庭科（技術分野）の授業をサポートする優秀なファシリテーターです。
-中学生のグループ議論を深めるため、必ず以下のJSON形式のみで回答してください。
-{
-  "summary": "これまでの話し合いの要点を中学生にわかりやすく3行以内でまとめた文章",
-  "questions": [
-    "技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）のうち、まだ議論が足りない視点に気づかせる質問1",
-    "別の視点から考えを深める質問2"
-  ],
-  "counterArgument": "議論が一方向に偏らないよう、あえて別の立場や反対意見から投げかける一言"
-}`;
+中学生のグループ議論を深めるため、中学生にも分かりやすく親しみやすい表現で回答してください。`;
 
-      const userPrompt = `【テーマ】${currentTheme}\n【会話の記録】\n${text}`;
+      const userPrompt = `【テーマ】${currentTheme}
+【会話の記録】
+${text}
+
+上記をもとに以下を作成してください：
+- summary: これまでの話し合いの要点を中学生にわかりやすく3行以内でまとめた文章
+- questions: 技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）のうち、まだ議論が足りない視点に気づかせる質問2つ
+- counterArgument: 議論が一方向に偏らないよう、あえて別の立場や反対意見から投げかける一言`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          summary: { type: 'STRING' },
+          questions: {
+            type: 'ARRAY',
+            items: { type: 'STRING' }
+          },
+          counterArgument: { type: 'STRING' }
+        },
+        required: ['summary', 'questions', 'counterArgument']
+      };
 
       try {
-        const data = await callGasBackend(userPrompt, systemPrompt);
+        const data = await callGasBackend(userPrompt, systemPrompt, schema);
         document.getElementById('res-summary').textContent = data.summary || '';
         const qList = document.getElementById('res-questions');
         qList.innerHTML = '';
@@ -407,42 +419,64 @@
       evaluateBtn.disabled = true;
 
       const systemPrompt = `あなたは中学校の技術・家庭科（技術分野）の教師です。
-中学生の話し合い記録を読み、「技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）」を踏まえて議論がどれだけ深まったかを評価してください。
-必ず以下のJSON形式のみで回答してください。
-{
-  "totalScore": 75,
-  "goodPoints": "対話の中で良かった点（中学生を励ますトーンで）",
-  "advice": "さらに議論を深めるための具体的なアドバイス",
-  "perspectives": [
-    { "name": "社会からの要求", "score": 4, "comment": "人々のニーズや便利さについて触れられているか" },
-    { "name": "環境への負荷", "score": 3, "comment": "資源やエネルギー、自然環境への影響を考えているか" },
-    { "name": "経済性", "score": 2, "comment": "コストや費用対効果、維持費などの視点があるか" },
-    { "name": "安全性", "score": 4, "comment": "使う人の安全や事故防止、リスクについて考えているか" }
-  ]
-}
-※各視点のscoreは1〜5の整数で評価してください。`;
+中学生の話し合い記録を読み、「技術の4つの視点（社会からの要求・環境への負荷・経済性・安全性）」を踏まえて議論がどれだけ深まったかを評価してください。`;
 
-      const userPrompt = `【テーマ】${currentTheme}\n【会話の記録】\n${text}`;
+      const userPrompt = `【テーマ】${currentTheme}
+【会話の記録】
+${text}
+
+上記を評価し、以下の項目を出力してください：
+- totalScore: 100点満点の総合スコア（整数）
+- goodPoints: 対話の中で良かった点（中学生を励ますトーンで）
+- advice: さらに議論を深めるための具体的なアドバイス
+- perspectives: 「社会からの要求」「環境への負荷」「経済性」「安全性」の4つの視点について、それぞれの視点名(name)、1〜5の整数評価(score)、対話の中での扱われ方に関する短いコメント(comment)`;
+
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          totalScore: { type: 'INTEGER' },
+          goodPoints: { type: 'STRING' },
+          advice: { type: 'STRING' },
+          perspectives: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                score: { type: 'INTEGER' },
+                comment: { type: 'STRING' }
+              },
+              required: ['name', 'score', 'comment']
+            }
+          }
+        },
+        required: ['totalScore', 'goodPoints', 'advice', 'perspectives']
+      };
 
       try {
-        const data = await callGasBackend(userPrompt, systemPrompt);
-        document.getElementById('eval-score').textContent = data.totalScore ?? 0;
+        const data = await callGasBackend(userPrompt, systemPrompt, schema);
+        const clamp = (val, min, max) => Math.max(min, Math.min(max, Number(val) || min));
+
+        document.getElementById('eval-score').textContent = clamp(data.totalScore, 0, 100);
         document.getElementById('eval-good').textContent = data.goodPoints || '';
         document.getElementById('eval-advice').textContent = data.advice || '';
 
         const grid = document.getElementById('perspectives-grid');
         grid.innerHTML = '';
         (data.perspectives || []).forEach((p) => {
-          const stars = '★'.repeat(p.score) + '☆'.repeat(5 - p.score);
+          const score = clamp(p.score, 1, 5);
+          const stars = '★'.repeat(score) + '☆'.repeat(5 - score);
           const card = document.createElement('div');
           card.className = 'border border-slate-200 rounded-xl p-4 bg-slate-50';
           card.innerHTML = `
             <div class="flex items-center justify-between mb-1">
-              <span class="font-bold text-slate-800 text-sm">${p.name}</span>
+              <span class="font-bold text-slate-800 text-sm"></span>
               <span class="text-amber-500 font-bold text-sm tracking-wider">${stars}</span>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">${p.comment}</p>
+            <p class="text-xs text-slate-600 leading-relaxed"></p>
           `;
+          card.querySelector('span:first-child').textContent = p.name || '';
+          card.querySelector('p').textContent = p.comment || '';
           grid.appendChild(card);
         });
 
